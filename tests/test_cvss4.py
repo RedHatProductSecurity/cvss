@@ -5,6 +5,7 @@ from os import path
 
 sys.path.insert(0, path.dirname(path.dirname(path.abspath(__file__))))
 
+from cvss.constants4 import METRICS_ABBREVIATIONS
 from cvss.cvss4 import CVSS4
 from cvss.exceptions import (
     CVSS4MalformedError,
@@ -23,6 +24,11 @@ class TestCVSS4(unittest.TestCase):
                 expected_score = expected_score.replace("(", "").replace(")", "")
                 expected_score = float(expected_score)
                 result = CVSS4(vector)
+                fields = [field.split(":")[0] for field in vector.split("/")[1:]]
+                expected_order = [
+                    key for key in METRICS_ABBREVIATIONS if key in result.original_metrics
+                ]
+                self.assertEqual(expected_order, fields, test_name + " - " + vector)
                 results_score = result.base_score
                 self.assertEqual(expected_score, results_score, test_name + " - " + vector)
                 results_json_score = result.as_json()["baseScore"]
