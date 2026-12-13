@@ -11,6 +11,7 @@ from __future__ import print_function
 
 import argparse
 import json
+import sys
 
 from cvss import CVSS2, CVSS3, CVSS4, CVSSError, ask_interactively
 
@@ -64,7 +65,7 @@ def main():
             else:
                 raise CVSSError("Unknown version: {0}".format(version))
         except CVSSError as e:
-            print(e)
+            print(e, file=sys.stderr)
         else:
             scores = cvss_vector.scores()
             severities = None
